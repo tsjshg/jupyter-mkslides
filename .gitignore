@@ -222,3 +222,6 @@ site/
 
 # macOS
 .DS_Store
+
+# build artifacts
+dist/
