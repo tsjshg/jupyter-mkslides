@@ -6,7 +6,7 @@ Markdown に変換する `nbconvert` カスタムエクスポーターです。
 ## インストール
 
 ```bash
-pip install -e .
+pip install jupyter-mkslides
 ```
 
 ## 使い方

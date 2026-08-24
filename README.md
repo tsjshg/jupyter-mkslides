@@ -6,7 +6,7 @@ Markdown for [mkslides](https://github.com/MartenBE/mkslides).
 ## Installation
 
 ```bash
-pip install -e .
+pip install jupyter-mkslides
 ```
 
 ## Usage
