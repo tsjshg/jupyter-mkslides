@@ -1,6 +1,6 @@
 # サンプルプレゼンテーション
 
-nbconvert-mkslides の動作確認
+jupyter-mkslides の動作確認
 
 
 Note:

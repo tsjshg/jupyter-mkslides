@@ -66,7 +66,7 @@ nb = {
         "language_info": {"name": "python"},
     },
     "cells": [
-        md_cell("# サンプルプレゼンテーション\n\nnbconvert-mkslides の動作確認", "slide"),
+        md_cell("# サンプルプレゼンテーション\n\njupyter-mkslides の動作確認", "slide"),
         md_cell("これは発表者用のメモです。スライドには表示されません。", "notes"),
         md_cell("## 通常のセル\n\nslide_type 未設定のセルは 1 セル 1 ページになります。"),
         code_cell(

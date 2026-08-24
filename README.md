@@ -1,4 +1,4 @@
-# nbconvert-mkslides
+# jupyter-mkslides
 
 An `nbconvert` custom exporter that converts Jupyter Notebooks (`.ipynb`) into
 Markdown for [mkslides](https://github.com/MartenBE/mkslides).

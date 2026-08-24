@@ -1,4 +1,4 @@
-# nbconvert-mkslides
+# jupyter-mkslides
 
 Jupyter Notebook (`.ipynb`) を [mkslides](https://github.com/MartenBE/mkslides) 用の
 Markdown に変換する `nbconvert` カスタムエクスポーターです。
