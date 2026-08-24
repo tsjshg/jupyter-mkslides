@@ -1,0 +1,60 @@
+# nbconvert-mkslides
+
+Jupyter Notebook (`.ipynb`) を [mkslides](https://github.com/MartenBE/mkslides) 用の
+Markdown に変換する `nbconvert` カスタムエクスポーターです。
+
+## インストール
+
+```bash
+pip install -e .
+```
+
+## 使い方
+
+```bash
+jupyter nbconvert --to mkslides presentation.ipynb
+```
+
+`presentation.md` と、画像出力を格納した `presentation_files/` が生成されます。
+生成された Markdown はそのまま mkslides に入力できます。
+
+```bash
+mkslides build presentation.md
+# または
+mkslides serve presentation.md
+```
+
+## セルメタデータの扱い
+
+各セルの `metadata.slideshow.slide_type`(Jupyter の Slideshow ツールバーで設定)
+に応じて次のように変換されます。
+
+| slide_type | 変換結果 |
+|---|---|
+| `slide` | セルの前に `---`(新しいスライド) |
+| `subslide` | デフォルトは `slide` と同じ(`---`)。オプションで `-v-`(下記参照) |
+| `fragment` | 直前のスライドに続けて出力 |
+| `notes` | `Note:` を付けて直前のスライドのスピーカーノートに |
+| `skip` | 出力しない |
+| 未設定 / `-` | 1セル = 1スライドとなるよう `---` を挿入 |
+
+### subslide を縦方向のスライドにする
+
+mkslides(reveal.js)のデフォルト設定には縦方向スライドの区切り文字がないため、
+`subslide` は標準では通常のスライド区切り(`---`)として出力します。
+縦方向スライドを使う場合は、変換時にオプションを指定し、
+
+```bash
+jupyter nbconvert --to mkslides --MkSlidesExporter.subslide_as_vertical=True presentation.ipynb
+```
+
+mkslides 側の `mkslides.yml` で縦区切りを有効にしてください。
+
+```yaml
+slides:
+  separator_vertical: '^\s*-v-\s*$'
+```
+
+コードセルの画像出力(`image/png` など)は nbconvert 標準の
+`ExtractOutputPreprocessor` により `{ノートブック名}_files/` に保存され、
+`![png](...)` 形式でリンクされます。

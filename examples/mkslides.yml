@@ -1,0 +1,4 @@
+# subslide_as_vertical=True で変換した Markdown 用の設定例。
+# `-v-` を縦方向スライドの区切りとして有効にする。
+slides:
+  separator_vertical: '^\s*-v-\s*$'

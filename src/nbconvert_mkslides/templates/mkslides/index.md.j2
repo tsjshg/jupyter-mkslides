@@ -1,0 +1,34 @@
+{% extends 'markdown/index.md.j2' %}
+
+{% set slidestate = namespace(rendered_any=false) %}
+
+{% block any_cell scoped %}
+{%- set slide_type = cell.metadata.get('slideshow', {}).get('slide_type', '-') -%}
+{%- if slide_type == 'skip' -%}
+{%- elif slide_type == 'notes' -%}
+{%- if slidestate.rendered_any %}
+
+Note:
+{{ super() }}
+{%- endif -%}
+{%- elif slide_type == 'fragment' -%}
+{{ super() }}
+{%- set slidestate.rendered_any = true -%}
+{%- elif slide_type == 'subslide' -%}
+{%- if slidestate.rendered_any %}
+
+{% if resources.get('mkslides', {}).get('subslide_as_vertical') %}-v-{% else %}---{% endif %}
+
+{% endif -%}
+{{ super() }}
+{%- set slidestate.rendered_any = true -%}
+{%- else -%}
+{%- if slidestate.rendered_any %}
+
+---
+
+{% endif -%}
+{{ super() }}
+{%- set slidestate.rendered_any = true -%}
+{%- endif -%}
+{% endblock any_cell %}

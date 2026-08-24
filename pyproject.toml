@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nbconvert-mkslides"
+version = "0.1.0"
+description = "nbconvert custom exporter that converts Jupyter notebooks to mkslides-compatible Markdown"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Shingo Tsuji", email = "shingo.tsuji@gmail.com" }]
+dependencies = ["nbconvert>=7"]
+
+[project.entry-points."nbconvert.exporters"]
+mkslides = "nbconvert_mkslides.exporter:MkSlidesExporter"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nbconvert_mkslides"]
