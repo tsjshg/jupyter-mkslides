@@ -17,13 +17,19 @@ jupyter nbconvert --to mkslides presentation.ipynb
 
 This generates `presentation.md` along with `presentation_files/`, which
 contains the extracted image outputs. The generated Markdown can be fed
-directly to mkslides.
+directly to mkslides. Pass the **directory** containing the Markdown, not
+the `.md` file itself:
 
 ```bash
-mkslides build presentation.md
+mkslides serve .
 # or
-mkslides serve presentation.md
+mkslides build .
 ```
+
+When mkslides is given a single `.md` file, it copies only its own default
+assets into the output site, so `presentation_files/` and any other images
+referenced from the Markdown (e.g. `<img src="photo.jpg">` in a Markdown cell)
+will not be found. Passing the directory copies everything in it.
 
 ## Cell metadata handling
 

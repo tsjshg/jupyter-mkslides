@@ -16,13 +16,19 @@ jupyter nbconvert --to mkslides presentation.ipynb
 ```
 
 `presentation.md` と、画像出力を格納した `presentation_files/` が生成されます。
-生成された Markdown はそのまま mkslides に入力できます。
+生成された Markdown はそのまま mkslides に入力できます。このとき `.md` ファイル
+単体ではなく、**それを含むディレクトリ**を渡してください。
 
 ```bash
-mkslides build presentation.md
+mkslides serve .
 # または
-mkslides serve presentation.md
+mkslides build .
 ```
+
+mkslides に `.md` ファイル単体を渡すと、出力サイトには mkslides 標準のアセットしか
+コピーされないため、`presentation_files/` の画像や、Markdown セル内で参照している
+画像(`<img src="photo.jpg">` など)が表示されません。ディレクトリを渡せば
+その中のファイルがすべてコピーされます。
 
 ## セルメタデータの扱い
 
