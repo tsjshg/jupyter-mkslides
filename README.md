@@ -29,7 +29,9 @@ mkslides build .
 When mkslides is given a single `.md` file, it copies only its own default
 assets into the output site, so `presentation_files/` and any other images
 referenced from the Markdown (e.g. `<img src="photo.jpg">` in a Markdown cell)
-will not be found. Passing the directory copies everything in it.
+will not be found. Passing the directory copies everything in it, so keep the
+Markdown and its images in a dedicated slides folder rather than running
+mkslides from a project root (which would copy `.venv` and the like too).
 
 ## Cell metadata handling
 
