@@ -60,6 +60,17 @@ Image outputs of code cells (`image/png`, etc.) are saved to
 `{notebook name}_files/` by nbconvert's standard `ExtractOutputPreprocessor`
 and linked as `![png](...)`.
 
+### HTML outputs (DataFrame tables, etc.)
+
+`text/html` outputs such as pandas/polars DataFrame tables are wrapped in a
+single `<small>` element so they fit on a slide. Any `<small>` tags already
+present in the output (polars emits one around its `shape:` line) are removed
+so the content is not shrunk twice. To keep the HTML untouched:
+
+```bash
+jupyter nbconvert --to mkslides --MkSlidesExporter.html_output_small=False presentation.ipynb
+```
+
 ---
 
 日本語版は [README_ja.md](README_ja.md) を参照してください。

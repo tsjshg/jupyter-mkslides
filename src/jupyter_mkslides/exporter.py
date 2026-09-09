@@ -19,6 +19,8 @@ class MkSlidesExporter(MarkdownExporter):
 
     Image outputs are extracted to separate files by the standard
     ``ExtractOutputPreprocessor`` inherited from ``MarkdownExporter``.
+    HTML outputs (e.g. DataFrame tables) are wrapped in ``<small>`` so
+    they fit on a slide; disable with ``html_output_small=False``.
     """
 
     export_from_notebook = "MkSlides"
@@ -33,9 +35,22 @@ class MkSlidesExporter(MarkdownExporter):
         ),
     ).tag(config=True)
 
+    html_output_small = Bool(
+        True,
+        help=(
+            "Wrap each text/html output (e.g. pandas/polars DataFrame tables) "
+            "in a single <small> element so it fits on a slide. Any <small> "
+            "tags already inside the output are removed to avoid shrinking "
+            "the content twice."
+        ),
+    ).tag(config=True)
+
     def from_notebook_node(self, nb, resources=None, **kw):
         resources = resources or {}
-        resources["mkslides"] = {"subslide_as_vertical": self.subslide_as_vertical}
+        resources["mkslides"] = {
+            "subslide_as_vertical": self.subslide_as_vertical,
+            "html_output_small": self.html_output_small,
+        }
         return super().from_notebook_node(nb, resources=resources, **kw)
 
     @default("template_name")

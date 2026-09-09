@@ -58,6 +58,21 @@ def code_cell(source, outputs, slide_type=None):
 
 png_b64 = base64.b64encode(make_png()).decode("ascii")
 
+# polars が出力する DataFrame の HTML 表現(実物と同じ構造)
+POLARS_HTML = (
+    "<div><style>\n"
+    ".dataframe > thead > tr,\n"
+    ".dataframe > tbody > tr {\n"
+    "  text-align: right;\n"
+    "  white-space: pre-wrap;\n"
+    "}\n"
+    "</style>\n"
+    '<small>shape: (2, 1)</small><table border="1" class="dataframe">'
+    "<thead><tr><th>date_col</th></tr><tr><td>datetime[ns]</td></tr></thead>"
+    "<tbody><tr><td>2026-09-10 09:00:00</td></tr><tr><td>2026-09-11 09:00:00</td></tr></tbody>"
+    "</table></div>"
+)
+
 nb = {
     "nbformat": 4,
     "nbformat_minor": 5,
@@ -86,6 +101,21 @@ nb = {
                     "data": {
                         "image/png": png_b64,
                         "text/plain": "<Figure size 200x100>",
+                    },
+                }
+            ],
+            "slide",
+        ),
+        code_cell(
+            "df  # polars の DataFrame を表示",
+            [
+                {
+                    "output_type": "execute_result",
+                    "execution_count": 2,
+                    "metadata": {},
+                    "data": {
+                        "text/html": POLARS_HTML,
+                        "text/plain": "shape: (2, 1)\n┌─────────────────────┐\n│ date_col            │\n└─────────────────────┘",
                     },
                 }
             ],

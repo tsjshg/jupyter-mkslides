@@ -32,3 +32,13 @@ Note:
 {%- set slidestate.rendered_any = true -%}
 {%- endif -%}
 {% endblock any_cell %}
+
+{% block data_html scoped %}
+{%- if resources.get('mkslides', {}).get('html_output_small') %}
+<small>
+{{ output.data['text/html'] | replace('<small>', '') | replace('</small>', '') | trim }}
+</small>
+{%- else %}
+{{ output.data['text/html'] }}
+{%- endif %}
+{% endblock data_html %}

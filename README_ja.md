@@ -58,3 +58,14 @@ slides:
 コードセルの画像出力(`image/png` など)は nbconvert 標準の
 `ExtractOutputPreprocessor` により `{ノートブック名}_files/` に保存され、
 `![png](...)` 形式でリンクされます。
+
+### HTML 出力(DataFrame の表など)
+
+pandas / polars の DataFrame 表示のような `text/html` 出力は、スライドに収まるよう
+全体を1つの `<small>` で囲んで出力します。出力に元から含まれる `<small>` タグ
+(polars は `shape:` の行に付けています)は、二重に縮小されないよう取り除きます。
+HTML をそのまま出力したい場合は次のオプションで無効化できます。
+
+```bash
+jupyter nbconvert --to mkslides --MkSlidesExporter.html_output_small=False presentation.ipynb
+```

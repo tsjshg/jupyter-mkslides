@@ -59,6 +59,31 @@ plot()  # グラフを描画
 ---
 
 
+
+```python
+df  # polars の DataFrame を表示
+```
+
+
+
+
+<small>
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+shape: (2, 1)<table border="1" class="dataframe"><thead><tr><th>date_col</th></tr><tr><td>datetime[ns]</td></tr></thead><tbody><tr><td>2026-09-10 09:00:00</td></tr><tr><td>2026-09-11 09:00:00</td></tr></tbody></table></div>
+</small>
+
+
+
+
+---
+
+
 ## まとめ
 
 - ここが最後のスライドです
