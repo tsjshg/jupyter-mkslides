@@ -1,7 +1,8 @@
 # jupyter-mkslides
 
 An `nbconvert` custom exporter that converts Jupyter Notebooks (`.ipynb`) into
-Markdown for [mkslides](https://github.com/MartenBE/mkslides).
+Markdown for [mkslides](https://github.com/MartenBE/mkslides), with experimental
+support for [Marp](https://marp.app).
 
 ## Installation
 
@@ -78,6 +79,40 @@ so the content is not shrunk twice. To keep the HTML untouched:
 ```bash
 jupyter nbconvert --to mkslides --MkSlidesExporter.html_output_small=False presentation.ipynb
 ```
+
+## Converting for Marp (experimental)
+
+The same notebook can be converted to Markdown for [Marp](https://marp.app),
+which is handy for distributing slides as PDF or PowerPoint:
+
+```bash
+jupyter nbconvert --to marp presentation.ipynb
+marp --pdf --allow-local-files presentation.md
+```
+
+`--allow-local-files` is needed to include the images in `presentation_files/`
+in PDF / PPTX output. Use it only with Markdown you trust.
+
+Differences from the mkslides output:
+
+- The output starts with front matter containing `marp: true`.
+- `notes` cells become HTML comments (Marp's presenter notes).
+- Marp has no vertical slides, so `subslide` is always `---`.
+- `<style>` elements are removed from `text/html` outputs. Marp cannot display
+  HTML that relies on scripts, SVG or form controls (e.g. Plotly), so another
+  representation of the output (image, text, ...) is used instead, with a
+  warning. If there is none, the output is omitted.
+
+| Option | Effect |
+|---|---|
+| `--MarpExporter.theme=gaia` | Theme |
+| `--MarpExporter.size=4:3` | Slide aspect ratio |
+| `--MarpExporter.paginate=True` | Show page numbers |
+| `--MarpExporter.font_size=22px` | Base font size of all slides |
+| `--MarpExporter.html_output_small=False` | Do not wrap HTML outputs in `<small>` |
+
+Marp does not shrink content that is too tall for a slide. If a cell overflows
+the bottom, lower `font_size` or split the cell.
 
 ---
 

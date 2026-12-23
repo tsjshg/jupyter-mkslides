@@ -1,6 +1,7 @@
 {% extends 'markdown/index.md.j2' %}
 
 {% set slidestate = namespace(rendered_any=false) %}
+{% set syntax = resources.get('slides', {}) %}
 
 {% block any_cell scoped %}
 {%- set slide_type = cell.metadata.get('slideshow', {}).get('slide_type', '-') -%}
@@ -8,8 +9,13 @@
 {%- elif slide_type == 'notes' -%}
 {%- if slidestate.rendered_any %}
 
-Note:
+{{ syntax.get('notes_open', 'Note:') }}
+{% if syntax.get('notes_close') -%}
+{{ super() | replace(syntax.notes_close, '-- >') }}
+{{ syntax.notes_close }}
+{% else -%}
 {{ super() }}
+{%- endif -%}
 {%- endif -%}
 {%- elif slide_type == 'fragment' -%}
 {{ super() }}
@@ -17,7 +23,7 @@ Note:
 {%- elif slide_type == 'subslide' -%}
 {%- if slidestate.rendered_any %}
 
-{% if resources.get('mkslides', {}).get('subslide_as_vertical') %}-v-{% else %}---{% endif %}
+{{ syntax.get('subslide_separator', '---') }}
 
 {% endif -%}
 {{ super() }}
@@ -34,7 +40,7 @@ Note:
 {% endblock any_cell %}
 
 {% block data_html scoped %}
-{%- if resources.get('mkslides', {}).get('html_output_small') %}
+{%- if syntax.get('html_output_small') %}
 <small>
 {{ output.data['text/html'] | replace('<small>', '') | replace('</small>', '') | trim }}
 </small>

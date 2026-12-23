@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "jupyter-mkslides"
 version = "0.1.2"
-description = "nbconvert custom exporter that converts Jupyter notebooks to mkslides-compatible Markdown"
+description = "nbconvert custom exporter that converts Jupyter notebooks to Markdown slides for mkslides and Marp"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Shingo Tsuji", email = "shingo.tsuji@gmail.com" }]
-keywords = ["jupyter", "nbconvert", "mkslides", "reveal.js", "slides", "presentation"]
+keywords = ["jupyter", "nbconvert", "mkslides", "marp", "reveal.js", "slides", "presentation"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Framework :: Jupyter",
@@ -30,6 +30,7 @@ Issues = "https://github.com/tsjshg/jupyter-mkslides/issues"
 
 [project.entry-points."nbconvert.exporters"]
 mkslides = "jupyter_mkslides.exporter:MkSlidesExporter"
+marp = "jupyter_mkslides.exporter:MarpExporter"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/jupyter_mkslides"]

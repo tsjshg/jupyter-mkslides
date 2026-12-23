@@ -2,6 +2,7 @@
 
 Jupyter Notebook (`.ipynb`) を [mkslides](https://github.com/MartenBE/mkslides) 用の
 Markdown に変換する `nbconvert` カスタムエクスポーターです。
+[Marp](https://marp.app) 用の出力にも試験的に対応しています。
 
 ## インストール
 
@@ -77,3 +78,36 @@ HTML をそのまま出力したい場合は次のオプションで無効化で
 ```bash
 jupyter nbconvert --to mkslides --MkSlidesExporter.html_output_small=False presentation.ipynb
 ```
+
+## Marp 向けに変換する(試作版)
+
+同じノートブックを [Marp](https://marp.app) 用の Markdown にも変換できます。
+PDF や PowerPoint で配布したい場合はこちらが便利です。
+
+```bash
+jupyter nbconvert --to marp presentation.ipynb
+marp --pdf --allow-local-files presentation.md
+```
+
+`--allow-local-files` は、`presentation_files/` の画像を PDF / PPTX に含めるために必要です。
+内容を信頼できる Markdown にだけ使ってください。
+
+mkslides 向けとの違いは次のとおりです。
+
+- 先頭に `marp: true` を含む front matter を出力します。
+- `notes` は HTML コメント(Marp の発表者ノート)になります。
+- Marp には縦方向スライドがないため、`subslide` は常に `---` になります。
+- `text/html` 出力からは `<style>` を取り除きます。スクリプト・SVG・フォーム部品を
+  含む HTML(Plotly など)は Marp では表示できないため、画像やテキストなど別の形式の
+  出力で代用し、警告を表示します。別の形式がなければ何も出力しません。
+
+| オプション | 内容 |
+|---|---|
+| `--MarpExporter.theme=gaia` | テーマ |
+| `--MarpExporter.size=4:3` | スライドの比率 |
+| `--MarpExporter.paginate=True` | ページ番号を表示 |
+| `--MarpExporter.font_size=22px` | 全スライドの基本の文字サイズ |
+| `--MarpExporter.html_output_small=False` | HTML 出力を `<small>` で囲まない |
+
+Marp は縦に長い内容を自動では縮小しません。下にはみ出す場合は `font_size` を
+小さくするか、セルを分けてください。
