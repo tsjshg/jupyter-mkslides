@@ -1,19 +1,19 @@
-# サンプルプレゼンテーション
+# Sample presentation
 
-jupyter-mkslides の動作確認
+A quick check of jupyter-mkslides
 
 
 Note:
 
-これは発表者用のメモです。スライドには表示されません。
+This is a speaker note. It is not shown on the slide.
 
 
 ---
 
 
-## 通常のセル
+## Regular cell
 
-slide_type 未設定のセルは 1 セル 1 ページになります。
+Each cell without a slide_type becomes its own slide.
 
 
 ---
@@ -27,15 +27,15 @@ print('Hello, mkslides!')
     Hello, mkslides!
 
 
-これは fragment セル。前のスライドに続けて表示されます。
+This is a fragment cell. It is appended to the previous slide.
 
 
 -v-
 
 
-### サブスライド
+### Subslide
 
-`-v-` で縦方向に区切られます。
+Separated vertically with `-v-`.
 
 
 ---
@@ -43,7 +43,7 @@ print('Hello, mkslides!')
 
 
 ```python
-plot()  # グラフを描画
+plot()  # draw a chart
 ```
 
 
@@ -61,7 +61,7 @@ plot()  # グラフを描画
 
 
 ```python
-df  # polars の DataFrame を表示
+df  # show a polars DataFrame
 ```
 
 
@@ -84,6 +84,6 @@ shape: (2, 1)<table border="1" class="dataframe"><thead><tr><th>date_col</th></t
 ---
 
 
-## まとめ
+## Summary
 
-- ここが最後のスライドです
+- This is the last slide

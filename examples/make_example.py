@@ -1,7 +1,7 @@
-"""検証用のサンプルノートブック examples/presentation.ipynb を生成する。
+"""Generate the sample notebook examples/presentation.ipynb.
 
-matplotlib なしで済むよう、コードセルの画像出力には
-純 Python で生成した小さな PNG を埋め込んでおく。
+The image output of the code cell is a small PNG generated in pure Python,
+so matplotlib is not required.
 """
 
 import base64
@@ -58,7 +58,7 @@ def code_cell(source, outputs, slide_type=None):
 
 png_b64 = base64.b64encode(make_png()).decode("ascii")
 
-# polars が出力する DataFrame の HTML 表現(実物と同じ構造)
+# HTML representation of a DataFrame as emitted by polars (same structure)
 POLARS_HTML = (
     "<div><style>\n"
     ".dataframe > thead > tr,\n"
@@ -81,18 +81,18 @@ nb = {
         "language_info": {"name": "python"},
     },
     "cells": [
-        md_cell("# サンプルプレゼンテーション\n\njupyter-mkslides の動作確認", "slide"),
-        md_cell("これは発表者用のメモです。スライドには表示されません。", "notes"),
-        md_cell("## 通常のセル\n\nslide_type 未設定のセルは 1 セル 1 ページになります。"),
+        md_cell("# Sample presentation\n\nA quick check of jupyter-mkslides", "slide"),
+        md_cell("This is a speaker note. It is not shown on the slide.", "notes"),
+        md_cell("## Regular cell\n\nEach cell without a slide_type becomes its own slide."),
         code_cell(
             "print('Hello, mkslides!')",
             [{"output_type": "stream", "name": "stdout", "text": "Hello, mkslides!\n"}],
             "slide",
         ),
-        md_cell("これは fragment セル。前のスライドに続けて表示されます。", "fragment"),
-        md_cell("### サブスライド\n\n`-v-` で縦方向に区切られます。", "subslide"),
+        md_cell("This is a fragment cell. It is appended to the previous slide.", "fragment"),
+        md_cell("### Subslide\n\nSeparated vertically with `-v-`.", "subslide"),
         code_cell(
-            "plot()  # グラフを描画",
+            "plot()  # draw a chart",
             [
                 {
                     "output_type": "execute_result",
@@ -107,7 +107,7 @@ nb = {
             "slide",
         ),
         code_cell(
-            "df  # polars の DataFrame を表示",
+            "df  # show a polars DataFrame",
             [
                 {
                     "output_type": "execute_result",
@@ -121,8 +121,8 @@ nb = {
             ],
             "slide",
         ),
-        md_cell("この skip セルは出力されないはずです。", "skip"),
-        md_cell("## まとめ\n\n- ここが最後のスライドです", "slide"),
+        md_cell("This skip cell should not appear in the output.", "skip"),
+        md_cell("## Summary\n\n- This is the last slide", "slide"),
     ],
 }
 
