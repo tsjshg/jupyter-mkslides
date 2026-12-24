@@ -98,10 +98,13 @@ Differences from the mkslides output:
 - The output starts with front matter containing `marp: true`.
 - `notes` cells become HTML comments (Marp's presenter notes).
 - Marp has no vertical slides, so `subslide` is always `---`.
-- `<style>` elements are removed from `text/html` outputs. Marp cannot display
-  HTML that relies on scripts, SVG or form controls (e.g. Plotly), so another
-  representation of the output (image, text, ...) is used instead, with a
-  warning. If there is none, the output is omitted.
+- `<style>` elements are removed from `text/html` outputs. Marp displays only
+  the HTML elements on its allowlist, so an output that uses any other element
+  (scripts, SVG, form controls, `<progress>`, ...; e.g. Plotly) is replaced by
+  another representation of the output (image, text, ...), with a warning. If
+  there is none, the output is omitted.
+- Marp also drops `style` and `id` attributes, so the colors of a pandas
+  `Styler` table or of `rich` output are lost. Tables themselves are kept.
 
 | Option | Effect |
 |---|---|

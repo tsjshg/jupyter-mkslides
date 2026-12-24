@@ -30,6 +30,14 @@ class _SlidesExporter(MarkdownExporter):
         """Return the target-specific entries of ``resources["slides"]``."""
         return {}
 
+    def _escape_note(self, text):
+        """Make the text of a notes cell safe inside the target's notes syntax."""
+        return text
+
+    def default_filters(self):
+        yield from super().default_filters()
+        yield ("slide_note", self._escape_note)
+
     def from_notebook_node(self, nb, resources=None, **kw):
         resources = resources or {}
         resources["slides"] = {
@@ -82,12 +90,28 @@ class MkSlidesExporter(_SlidesExporter):
         return "mkslides"
 
 
-# Elements that Marp's default HTML allowlist rejects. Marp shows a rejected
-# tag as literal text, so outputs that depend on them are not usable as HTML.
-_MARP_UNSUPPORTED_HTML = re.compile(
-    r"<(script|iframe|svg|canvas|object|embed|form|input|button|select|textarea)\b",
-    re.IGNORECASE,
+# Marp Core's default HTML allowlist (v4.4.0). Marp shows any other tag as
+# literal text, so outputs that depend on one are not usable as HTML.
+_MARP_ALLOWED_HTML = frozenset(
+    """
+    a abbr address article aside audio b bdi bdo big blockquote br caption
+    center cite code col colgroup dd del details div dl dt em figcaption figure
+    h1 h2 h3 h4 h5 h6 hr i img ins kbd li mark nav ol p picture pre q rp rt ruby
+    s section small source span strike strong sub summary sup table tbody td
+    tfoot th thead time tr u ul video wbr
+    """.split()
 )
+_HTML_TAG = re.compile(r"</?([A-Za-z][A-Za-z0-9-]*)")
+_HTML_STYLE = re.compile(r"<style\b.*?</style\s*>", re.DOTALL | re.IGNORECASE)
+_HTML_PRE = re.compile(r"<pre\b.*?</pre\s*>", re.DOTALL | re.IGNORECASE)
+
+# A line that YAML could read as a mapping entry ("key: value"), or the start
+# of a flow mapping. Marp applies an HTML comment that parses as a mapping of
+# its directives (class, header, paginate, ...) instead of keeping it as a note.
+_YAML_KEY_LINE = re.compile(
+    r"^([ \t]*)(?=[\"']?[\w.-]+[\"']?[ \t]*:(?:[ \t]|$)|\{)", re.MULTILINE
+)
+_ZERO_WIDTH_SPACE = "\u200b"
 
 
 class MarpExporter(_SlidesExporter):
@@ -100,8 +124,9 @@ class MarpExporter(_SlidesExporter):
     - the output starts with front matter containing ``marp: true``
 
     HTML outputs are reduced to what Marp renders by default: ``<style>``
-    elements are removed, and outputs that need scripts or other rejected
-    elements fall back to the output's next representation (image, text, ...).
+    elements are removed, and outputs that use an element outside Marp's
+    allowlist (scripts, SVG, ...) fall back to the output's next
+    representation (image, text, ...).
     """
 
     export_from_notebook = "Marp"
@@ -150,18 +175,28 @@ class MarpExporter(_SlidesExporter):
                     self._adapt_html(output.data, index)
         return super().from_notebook_node(nb, resources=resources, **kw)
 
+    def _escape_note(self, text):
+        # An invisible character in front of each key keeps Marp from finding
+        # a directive, so the comment stays a presenter note.
+        text = _YAML_KEY_LINE.sub(lambda m: m.group(1) + _ZERO_WIDTH_SPACE, text)
+        return text.replace("-->", "-- >")
+
     def _adapt_html(self, data, cell_index):
-        html = data["text/html"]
-        if _MARP_UNSUPPORTED_HTML.search(html):
+        html = _HTML_STYLE.sub("", data["text/html"])
+        rejected = sorted({tag.lower() for tag in _HTML_TAG.findall(html)} - _MARP_ALLOWED_HTML)
+        if rejected:
             del data["text/html"]
             self.log.warning(
-                "Cell %d: Marp cannot render this HTML output (scripts, SVG, "
-                "form controls, ...); using another representation if there is one.",
+                "Cell %d: Marp cannot render this HTML output (it uses %s); "
+                "using another representation if there is one.",
                 cell_index,
+                ", ".join(f"<{tag}>" for tag in rejected),
             )
             return
-        html = re.sub(r"<style\b.*?</style\s*>", "", html, flags=re.DOTALL | re.IGNORECASE)
-        # A blank line would end the Markdown HTML block in the middle of the table.
+        # A blank line would end the Markdown HTML block in the middle of the
+        # output. Inside <pre> it is content, so it is kept as a character
+        # reference; elsewhere it is dropped.
+        html = _HTML_PRE.sub(lambda m: re.sub(r"\n[ \t]*(?=\n)", "&#10;", m.group(0)), html)
         data["text/html"] = "\n".join(line for line in html.splitlines() if line.strip())
 
     @default("template_name")

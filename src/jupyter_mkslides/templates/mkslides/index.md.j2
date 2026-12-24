@@ -11,7 +11,7 @@
 
 {{ syntax.get('notes_open', 'Note:') }}
 {% if syntax.get('notes_close') -%}
-{{ super() | replace(syntax.notes_close, '-- >') }}
+{{ super() | slide_note }}
 {{ syntax.notes_close }}
 {% else -%}
 {{ super() }}
