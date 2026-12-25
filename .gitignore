@@ -225,3 +225,6 @@ site/
 
 # build artifacts
 dist/
+
+# uv lock file (this is a library; CI resolves the latest dependencies)
+uv.lock

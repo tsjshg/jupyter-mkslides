@@ -23,6 +23,9 @@ classifiers = [
 ]
 dependencies = ["nbconvert>=7"]
 
+[dependency-groups]
+dev = ["pytest>=8"]
+
 [project.urls]
 Homepage = "https://github.com/tsjshg/jupyter-mkslides"
 Repository = "https://github.com/tsjshg/jupyter-mkslides"
@@ -36,4 +39,7 @@ marp = "jupyter_mkslides.exporter:MarpExporter"
 packages = ["src/jupyter_mkslides"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "examples", "README.md", "README_ja.md", "LICENSE"]
+include = ["src", "tests", "examples", "README.md", "README_ja.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
