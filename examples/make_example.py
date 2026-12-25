@@ -90,7 +90,11 @@ nb = {
             "slide",
         ),
         md_cell("This is a fragment cell. It is appended to the previous slide.", "fragment"),
-        md_cell("### Subslide\n\nSeparated vertically with `-v-`.", "subslide"),
+        md_cell(
+            "### Subslide\n\nA subslide cell starts a new slide too. "
+            "mkslides can stack it vertically instead.",
+            "subslide",
+        ),
         code_cell(
             "plot()  # draw a chart",
             [

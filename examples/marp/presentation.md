@@ -42,7 +42,7 @@ This is a fragment cell. It is appended to the previous slide.
 
 ### Subslide
 
-Separated vertically with `-v-`.
+A subslide cell starts a new slide too. mkslides can stack it vertically instead.
 
 
 ---

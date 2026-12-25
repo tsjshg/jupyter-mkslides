@@ -80,6 +80,11 @@ so the content is not shrunk twice. To keep the HTML untouched:
 jupyter nbconvert --to mkslides --MkSlidesExporter.html_output_small=False presentation.ipynb
 ```
 
+Blank lines are removed from HTML outputs in either case, because a blank line
+ends an HTML block in Markdown and the rest of the output would be parsed as
+Markdown (this used to break the CSS that pandas emits with its tables). Blank
+lines inside `<pre>` are preserved.
+
 ## Converting for Marp (experimental)
 
 The same notebook can be converted to Markdown for [Marp](https://marp.app),
@@ -116,6 +121,16 @@ Differences from the mkslides output:
 
 Marp does not shrink content that is too tall for a slide. If a cell overflows
 the bottom, lower `font_size` or split the cell.
+
+## Development
+
+```bash
+uv run pytest
+```
+
+runs the tests in `tests/`. They also check that the converted files in
+`examples/` match what the current code produces, so regenerate those after
+changing the output (`examples/make_example.py` creates the sample notebook).
 
 ---
 

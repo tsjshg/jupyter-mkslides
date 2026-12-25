@@ -8,6 +8,8 @@ from traitlets import Bool, Unicode, default
 
 _TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 
+_HTML_PRE = re.compile(r"<pre\b.*?</pre\s*>", re.DOTALL | re.IGNORECASE)
+
 
 class _SlidesExporter(MarkdownExporter):
     """Behaviour shared by the slide exporters.
@@ -34,9 +36,22 @@ class _SlidesExporter(MarkdownExporter):
         """Make the text of a notes cell safe inside the target's notes syntax."""
         return text
 
+    def _html_block(self, html):
+        """Keep an HTML output in one piece when the slides are rendered.
+
+        A blank line ends a Markdown HTML block, and what follows is parsed
+        as Markdown again (the indented rules of a <style> element turn into
+        a code block, for example). Blank lines are therefore dropped, except
+        inside <pre>, where they are content and are kept as character
+        references.
+        """
+        html = _HTML_PRE.sub(lambda m: re.sub(r"\n[ \t]*(?=\n)", "&#10;", m.group(0)), html)
+        return "\n".join(line for line in html.splitlines() if line.strip())
+
     def default_filters(self):
         yield from super().default_filters()
         yield ("slide_note", self._escape_note)
+        yield ("html_block", self._html_block)
 
     def from_notebook_node(self, nb, resources=None, **kw):
         resources = resources or {}
@@ -103,7 +118,6 @@ _MARP_ALLOWED_HTML = frozenset(
 )
 _HTML_TAG = re.compile(r"</?([A-Za-z][A-Za-z0-9-]*)")
 _HTML_STYLE = re.compile(r"<style\b.*?</style\s*>", re.DOTALL | re.IGNORECASE)
-_HTML_PRE = re.compile(r"<pre\b.*?</pre\s*>", re.DOTALL | re.IGNORECASE)
 
 # A line that YAML could read as a mapping entry ("key: value"), or the start
 # of a flow mapping. Marp applies an HTML comment that parses as a mapping of
@@ -173,6 +187,10 @@ class MarpExporter(_SlidesExporter):
             for output in cell.get("outputs", []):
                 if "text/html" in output.get("data", {}):
                     self._adapt_html(output.data, index)
+            if "outputs" in cell:
+                # An output whose only representation was rejected has nothing
+                # left to show.
+                cell.outputs = [o for o in cell.outputs if o.get("data", True)]
         return super().from_notebook_node(nb, resources=resources, **kw)
 
     def _escape_note(self, text):
@@ -193,11 +211,7 @@ class MarpExporter(_SlidesExporter):
                 ", ".join(f"<{tag}>" for tag in rejected),
             )
             return
-        # A blank line would end the Markdown HTML block in the middle of the
-        # output. Inside <pre> it is content, so it is kept as a character
-        # reference; elsewhere it is dropped.
-        html = _HTML_PRE.sub(lambda m: re.sub(r"\n[ \t]*(?=\n)", "&#10;", m.group(0)), html)
-        data["text/html"] = "\n".join(line for line in html.splitlines() if line.strip())
+        data["text/html"] = html
 
     @default("template_name")
     def _template_name_default(self):

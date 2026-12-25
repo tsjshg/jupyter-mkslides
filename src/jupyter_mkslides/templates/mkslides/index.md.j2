@@ -42,9 +42,9 @@
 {% block data_html scoped %}
 {%- if syntax.get('html_output_small') %}
 <small>
-{{ output.data['text/html'] | replace('<small>', '') | replace('</small>', '') | trim }}
+{{ output.data['text/html'] | replace('<small>', '') | replace('</small>', '') | html_block | trim }}
 </small>
 {%- else %}
-{{ output.data['text/html'] }}
+{{ output.data['text/html'] | html_block }}
 {%- endif %}
 {% endblock data_html %}

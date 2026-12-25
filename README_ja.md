@@ -79,6 +79,10 @@ HTML をそのまま出力したい場合は次のオプションで無効化で
 jupyter nbconvert --to mkslides --MkSlidesExporter.html_output_small=False presentation.ipynb
 ```
 
+どちらの場合も、HTML 出力に含まれる空行は取り除きます。Markdown では空行で HTML
+ブロックが終わり、残りが Markdown として解釈されてしまうためです(pandas が表と一緒に
+出力する CSS が壊れる原因になっていました)。`<pre>` の中の空行は保持します。
+
 ## Marp 向けに変換する(試作版)
 
 同じノートブックを [Marp](https://marp.app) 用の Markdown にも変換できます。
@@ -114,3 +118,13 @@ mkslides 向けとの違いは次のとおりです。
 
 Marp は縦に長い内容を自動では縮小しません。下にはみ出す場合は `font_size` を
 小さくするか、セルを分けてください。
+
+## 開発
+
+```bash
+uv run pytest
+```
+
+で `tests/` のテストを実行します。`examples/` にある変換済みファイルが現在のコードの
+出力と一致するかも確認するので、出力を変えたときは作り直してください
+(サンプルのノートブックは `examples/make_example.py` で生成します)。
